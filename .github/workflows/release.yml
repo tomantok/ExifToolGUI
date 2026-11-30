@@ -1,0 +1,39 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - '*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish Debian package
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes build-essential cmake dpkg-dev qtbase5-dev
+
+      - name: Build Debian package
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="${TAG#v}"
+          cmake -S . -B build -DAPP_VERSION="$VERSION" -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+          cpack --config build/CPackConfig.cmake -G DEB -B dist
+
+      - name: Create GitHub release and upload package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" dist/*.deb --title "$TAG" --generate-notes
