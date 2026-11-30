@@ -8,7 +8,8 @@ int main(int argc, char *argv[]) {
   QApplication::setOrganizationName("ExifToolGUI");
   QApplication::setApplicationName("ExifToolGUI");
   QApplication::setWindowIcon(QIcon(":/icons/packaging/exiftoolgui.svg"));
-  MainWindow w;
+  const QString initialFilePath = argc > 1 ? QString::fromLocal8Bit(argv[1]) : QString();
+  MainWindow w(initialFilePath);
   w.show();
   return app.exec();
 }

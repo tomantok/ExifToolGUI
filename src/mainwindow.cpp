@@ -51,13 +51,17 @@ MetadataEntry metadataEntry(const QString &key, const QJsonValue &value) {
 }
 } // namespace
 
-MainWindow::MainWindow() {
+MainWindow::MainWindow(const QString &initialFilePath) {
   setupUi();
   QSettings settings;
   if (settings.contains("window/geometry"))
     restoreGeometry(settings.value("window/geometry").toByteArray());
   else
     resize(1080, 720);
+  if (!initialFilePath.isEmpty()) {
+    pathEdit->setText(initialFilePath);
+    inspectFile();
+  }
 }
 
 void MainWindow::closeEvent(QCloseEvent *event) {
