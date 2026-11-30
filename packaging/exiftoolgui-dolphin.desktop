@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Service
+MimeType=image/avif;image/jpeg;image/tiff;image/heif;image/x-webp;image/webp;image/png;
+Actions=openWithExifToolGUI;
+X-KDE-Priority=TopLevel
+X-KDE-RequiredNumberOfUrls=1
+
+[Desktop Action openWithExifToolGUI]
+Name=View EXIF metadata
+Icon=exifinfo
+Exec=exiftoolgui %f

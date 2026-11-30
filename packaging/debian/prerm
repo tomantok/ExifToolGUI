@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+
+remove_integration() {
+  destination="$1"
+
+  case "$(readlink "$destination" 2>/dev/null || true)" in
+    /usr/share/exiftoolgui/integrations/exiftoolgui-*.desktop)
+      rm -f "$destination"
+      ;;
+  esac
+}
+
+case "$1" in
+  remove|deconfigure)
+    remove_integration /usr/share/kio/servicemenus/exiftoolgui.desktop
+    remove_integration /usr/share/file-manager/actions/exiftoolgui.desktop
+    ;;
+esac
+
+exit 0

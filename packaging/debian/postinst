@@ -1,0 +1,49 @@
+#!/bin/sh
+set -eu
+
+is_installed() {
+  dpkg-query --show --showformat='${db:Status-Status}' "$1" 2>/dev/null | grep -qx installed
+}
+
+install_integration() {
+  integration="$1"
+  destination="$2"
+
+  mkdir -p "$(dirname "$destination")"
+  # Do not replace a file or link supplied by an administrator.
+  if [ ! -e "$destination" ] && [ ! -L "$destination" ]; then
+    ln -s "/usr/share/exiftoolgui/integrations/$integration" "$destination"
+  fi
+}
+
+remove_managed_integration() {
+  destination="$1"
+
+  case "$(readlink "$destination" 2>/dev/null || true)" in
+    /usr/share/exiftoolgui/integrations/exiftoolgui-*.desktop)
+      rm -f "$destination"
+      ;;
+  esac
+}
+
+case "$1" in
+  configure)
+    # Remove an integration selected by a previous package version before
+    # selecting the file manager available on this system now.
+    remove_managed_integration /usr/share/kio/servicemenus/exiftoolgui.desktop
+    remove_managed_integration /usr/share/file-manager/actions/exiftoolgui.desktop
+
+    # The desktop metapackages identify Kubuntu and Lubuntu even when the
+    # installer is invoked outside a graphical user session. Fall back to the
+    # installed file manager for derivatives without either metapackage.
+    if is_installed lubuntu-desktop || { ! is_installed kubuntu-desktop && is_installed pcmanfm-qt; }; then
+      install_integration exiftoolgui-pcmanfm-qt.desktop \
+        /usr/share/file-manager/actions/exiftoolgui.desktop
+    elif is_installed kubuntu-desktop || is_installed dolphin; then
+      install_integration exiftoolgui-dolphin.desktop \
+        /usr/share/kio/servicemenus/exiftoolgui.desktop
+    fi
+    ;;
+esac
+
+exit 0

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Action
+Name=View EXIF metadata
+Icon=exifinfo
+Profiles=images;
+
+[X-Action-Profile images]
+MimeType=image/avif;image/jpeg;image/tiff;image/heif;image/x-webp;image/webp;image/png;
+SelectionCount==1
+Exec=exiftoolgui %f

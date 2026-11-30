@@ -33,6 +33,14 @@ install(
     DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps
 )
 
+# Package file-manager integrations as assets. The Debian post-install script
+# links only the integration that matches the installed desktop environment.
+install(FILES
+    packaging/exiftoolgui-dolphin.desktop
+    packaging/exiftoolgui-pcmanfm-qt.desktop
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/exiftoolgui/integrations
+)
+
 set(CPACK_GENERATOR "DEB")
 set(CPACK_PACKAGE_NAME "exiftoolgui")
 set(CPACK_PACKAGE_VENDOR "ExifToolGUI")
@@ -40,4 +48,5 @@ set(CPACK_PACKAGE_CONTACT "Tom Antok <hi@tomantok.com>")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "A simple graphical interface for ExifTool")
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
 set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
+set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA "${CMAKE_CURRENT_SOURCE_DIR}/packaging/debian/postinst;${CMAKE_CURRENT_SOURCE_DIR}/packaging/debian/prerm")
 include(CPack)
