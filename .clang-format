@@ -1,0 +1,9 @@
+---
+Language: Cpp
+BasedOnStyle: Chromium
+AllowShortBlocksOnASingleLine: Empty
+ColumnLimit: 120
+IncludeBlocks: Regroup
+PointerAlignment: Right
+SeparateDefinitionBlocks: Always
+SpacesBeforeTrailingComments: 1

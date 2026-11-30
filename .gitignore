@@ -1,0 +1,10 @@
+/build*/
+/cmake-build-*/
+*.[oa]
+*.user
+CMakeLists.txt.user*
+*~
+.*.swp
+.swp.*
+*.kate-swp
+.directory

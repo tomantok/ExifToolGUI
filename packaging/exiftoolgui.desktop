@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=ExifToolGUI
+Comment=Inspect image metadata with ExifTool
+Exec=exiftoolgui
+Icon=exiftoolgui
+Terminal=false
+Categories=Utility;Graphics;Photography;
+Keywords=exif;metadata;image;photo;exiftool;
+StartupNotify=true

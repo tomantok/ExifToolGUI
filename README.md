@@ -1,0 +1,36 @@
+# ExifToolGUI
+
+ExifToolGUI is a deliberately small desktop interface for the [`exiftool`](https://exiftool.org/) command-line program. Give it one image path and it displays every metadata tag ExifTool reports in a sortable, searchable table.
+
+## Features
+
+- Paste a file path or choose an image through the file picker.
+- Reads one image at a time — no folders, batch queues, or destructive actions.
+- Shows metadata as **Group**, **Tag**, and **Value**.
+- Filter across all three columns, sort columns, and copy a selected value with `Ctrl+C` or by double-clicking a row.
+- Runs ExifTool in the background so the window remains responsive.
+
+## Requirements
+
+ExifTool installed and available as `exiftool` on your `PATH`
+
+```bash
+sudo apt install -y libimage-exiftool-perl
+```
+
+## Build and run
+
+```bash
+make build
+./build/exiftoolgui
+```
+
+## How it works
+
+ExifToolGUI invokes:
+
+```bash
+exiftool -G1 -s -a -json /path/to/image
+```
+
+It only reads metadata. It never writes or changes the selected image.
