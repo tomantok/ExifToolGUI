@@ -6,7 +6,7 @@
 #include <QCloseEvent>
 #include <QFileDialog>
 #include <QFileInfo>
-#include <QHBoxLayout>
+#include <QGridLayout>
 #include <QHeaderView>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -75,20 +75,13 @@ void MainWindow::setupUi() {
   setMinimumSize(720, 480);
   auto *central = new QWidget(this);
   auto *layout = new QVBoxLayout(central);
-  layout->setContentsMargins(24, 20, 24, 18);
+  layout->setContentsMargins(24, 18, 24, 18);
   layout->setSpacing(14);
 
-  auto *heading = new QLabel("Image metadata", central);
-  QFont headingFont = heading->font();
-  headingFont.setPointSize(headingFont.pointSize() + 8);
-  headingFont.setBold(true);
-  heading->setFont(headingFont);
-  layout->addWidget(heading);
-  auto *subheading = new QLabel("Inspect every tag in a single image using ExifTool.", central);
-  subheading->setStyleSheet("color: palette(mid);");
-  layout->addWidget(subheading);
-
-  auto *fileRow = new QHBoxLayout;
+  auto *inputGrid = new QGridLayout;
+  inputGrid->setHorizontalSpacing(8);
+  inputGrid->setVerticalSpacing(8);
+  auto *fileLabel = new QLabel("File:", central);
   pathEdit = new QLineEdit(central);
   pathEdit->setPlaceholderText("Enter an image file path…");
   pathEdit->setClearButtonEnabled(true);
@@ -98,18 +91,21 @@ void MainWindow::setupUi() {
   inspectButton->setText("Inspect metadata");
   inspectButton->setIcon(style()->standardIcon(QStyle::SP_FileDialogContentsView));
   inspectButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-  fileRow->addWidget(pathEdit, 1);
-  fileRow->addWidget(browseButton);
-  fileRow->addWidget(inspectButton);
-  layout->addLayout(fileRow);
-
-  auto *filterRow = new QHBoxLayout;
-  filterRow->addWidget(new QLabel("Filter tags", central));
+  auto *filterLabel = new QLabel("Filter:", central);
+  const int rowLabelWidth = std::max(fileLabel->sizeHint().width(), filterLabel->sizeHint().width());
+  fileLabel->setFixedWidth(rowLabelWidth);
+  filterLabel->setFixedWidth(rowLabelWidth);
   filterEdit = new QLineEdit(central);
   filterEdit->setPlaceholderText("Search group, tag, or value");
   filterEdit->setClearButtonEnabled(true);
-  filterRow->addWidget(filterEdit, 1);
-  layout->addLayout(filterRow);
+  inputGrid->addWidget(fileLabel, 0, 0);
+  inputGrid->addWidget(pathEdit, 0, 1);
+  inputGrid->addWidget(browseButton, 0, 2);
+  inputGrid->addWidget(inspectButton, 0, 3);
+  inputGrid->addWidget(filterLabel, 1, 0);
+  inputGrid->addWidget(filterEdit, 1, 1);
+  inputGrid->setColumnStretch(1, 1);
+  layout->addLayout(inputGrid);
 
   model = new FileTableModel(this);
   proxy = new QSortFilterProxyModel(this);
@@ -155,7 +151,7 @@ void MainWindow::setupUi() {
   contentLayout->addWidget(table);
   layout->addWidget(content, 1);
   statusLabel = new QLabel("Choose an image to begin.", central);
-  statusLabel->setStyleSheet("color: palette(mid);");
+  // statusLabel->setStyleSheet("color: palette(mid);");
   layout->addWidget(statusLabel);
   setCentralWidget(central);
   showEmptyState("Ready to inspect metadata", "Choose a photo or paste its full file path above.");
@@ -223,7 +219,7 @@ void MainWindow::processFinished(int exitCode, QProcess::ExitStatus exitStatus) 
   });
   model->setEntries(entries);
   statusLabel->setText(
-      QString("%1 metadata tags found in %2.").arg(entries.size()).arg(QFileInfo(pathEdit->text()).fileName()));
+      QString("%1 metadata tags found in %2").arg(entries.size()).arg(QFileInfo(pathEdit->text()).fileName()));
 }
 
 void MainWindow::processError(QProcess::ProcessError error) {
